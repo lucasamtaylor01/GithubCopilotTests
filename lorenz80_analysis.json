@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/lucasamtaylor01/Lorenz80",
+  "name": "Lorenz80",
+  "license": "MIT (c) 2025 Lucas Amaral Taylor",
+  "language": "Python",
+  "summary": "Command-line Python project that implements and simulates E. N. Lorenz's 1980 low-order atmospheric models (PE, QG) and the BE (balance equations) model, exporting results to CSV and generating plots.",
+  "references": [
+    "Lorenz (1980), Attractor Sets and Quasi-Geostrophic Equilibrium (J. Atmos. Sci. 37)",
+    "Lorenz (1982), Intermediate Model Solutions to the Lorenz Equations: Strange Attractors and Other Phenomena (J. Atmos. Sci. 39)",
+    "Stochastic rectification of fast oscillations on slow manifold closures (PNAS)"
+  ],
+  "dependencies": ["numpy", "scipy", "pandas", "matplotlib"],
+  "structure": {
+    "main.py": "Interactive CLI entry point: choose model (1=PE, 2=BE, 3=QG), run simulation, save CSV to data/, optionally drop the first 25% of rows (spin-up/transient removal), then loop over plot options.",
+    "utils/parameters.py": "Model constants: a=[1,1,3], derived b and c, forcing f, orography h, nu_0=1/48, g_0=8, kappa_0=1/48.",
+    "utils/initial_conditions.py": "Equilibrium-based initial state (y1 = f1/(a1*nu_0*(1+a1*g_0))), perturbations of +/-1e-5, simulation length of 400 days.",
+    "utils/simulations.py": "ODE right-hand sides (pe_model, be_model, qg_model) and simulate functions using scipy solve_ivp (RK45, atol=1e-8, rtol=1e-6); time scaled by factor 8 (time units to days); QG/BE sampled at dt=0.001.",
+    "utils/phi.py": "Computes the BE closure vector Phi(y) by building and inverting a 3x3 matrix M (Delta, Gamma, Sigma terms) against vector d; falls back to pseudo-inverse if singular.",
+    "utils/plot.py": "Matplotlib plotting (300 dpi): y-y projections, time series, stacked y1..y3 series, x1/y1/z1 series for PE; saved under img/PE, img/BE, img/QG."
+  },
+  "models": {
+    "PE": "9-variable primitive-equation system (x, y, z components); outputs x1-3, y1-3, z1-3.",
+    "BE": "3-variable balance-equation model closed via Phi computed from initial conditions; outputs y1-3.",
+    "QG": "3-variable quasi-geostrophic model; outputs y1-3."
+  },
+  "usage": ["git clone the repo", "create venv and pip install -r requirements.txt", "python main.py"],
+  "outputs": {"csv": "data/{pe,be,qg}_model.csv", "images": "img/{PE,BE,QG}/*.png"},
+  "observations": [
+    "Single commit history on main (latest message: 'corrections'); no tests, no CI, no packaging config.",
+    "README states deterministic simulations, sensitivity experiments and CSV export; sensitivity experiments are not present as separate code.",
+    "phi.Phi(y) ignores its argument and always uses the imported y0, so BE closure is fixed to initial conditions.",
+    "simulations.py defines cyc() twice (duplicate); initial_conditions.py has a commented-out duplicate PE block.",
+    "main.py: bad numeric input raises ValueError (no validation); the data-cleaning message computes the removed percentage after reassigning df, so it is wrong (about 33.3% instead of 25%); PE prompt text 'x1, z1' mislabels option 4; plot_xyz_temporal is PE-only.",
+    "get_output_dir/get_model_prefix error text mentions model_type 4 though only 1-3 are valid; 'img' and 'data' paths in plot.py are relative to the cwd.",
+    "README install steps skip numbering (3 missing) and mention figures/sensitivity experiments beyond current code.",
+    "README notes the project was developed with GitHub Copilot assistance."
+  ]
+}
